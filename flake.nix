@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-26.05";
+    nixpkgs.url = "nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "nixpkgs/nixos-unstable";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     home-manager = {
@@ -11,9 +11,19 @@
     oom-hardware.url = "github:robertjakub/oom-hardware";
     #oom-unstable.url = "nixpkgs/<rev>";
     #nixpkgs-testing.url = "path:/home/bestest/projects/nixpkgs";
+    # nixos-raspberrypi = {
+    #   #url = "github:nvmd/nixos-raspberrypi/v1.20260317.0";
+    #   url = "github:nvmd/nixos-raspberrypi/main";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
+    nixos-uconsole = {
+      url = "github:nixos-uconsole/nixos-uconsole";
+      #inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
-  outputs = {self, nixpkgs, nixpkgs-unstable, home-manager, nixos-hardware, agenix, oom-hardware, ...}@attrs:
+  outputs = {self, nixpkgs, nixpkgs-unstable, home-manager, nixos-hardware, agenix, oom-hardware, nixos-uconsole, ...}@attrs:
   let
     system = "x86_64-linux";
     hostPlatform = "x86_64-linux";
@@ -45,31 +55,14 @@
     ];
     #ienCrossPkgs = (import nixpkgs-unstable {system = "x86_64-linux";}).pkgsCross.aarch64-multiplatform;
     # I think same thing but more explicit
-    ienCrossPkgs = (import nixpkgs-unstable {
+    ienCrossPkgs = import nixpkgs-unstable {
       localSystem = "x86_64-linux";
       crossSystem = "aarch64-linux";
-    });
-    crossKernelOverlay = final: prev: {
-      inherit (ienCrossPkgs) linuxKernel linuxPackagesFor;
     };
     rpi4-allow-missing-overlay = final: prev: {
       makeModulesClosure = x:
         prev.makeModulesClosure (x // {allowMissing = true;});
     };
-    overlay-gtk-fix = (final: prev: {
-      qt6Packages = prev.qt6Packages.overrideScope (_: kprev: {
-        qt6gtk2 = kprev.qt6gtk2.overrideAttrs (_: {
-          version = "0.5-unstable-2025-03-04";
-          src = final.fetchFromGitLab {
-            domain = "opencode.net";
-            owner = "trialuser";
-            repo = "qt6gtk2";
-            rev = "d7c14bec2c7a3d2a37cde60ec059fc0ed4efee67";
-            hash = "sha256-6xD0lBiGWC3PXFyM2JW16/sDwicw4kWSCnjnNwUT4PI=";
-          };
-        });
-      });
-    });
   in rec {
     nixosConfigurations = {
       # framework 16 system
@@ -93,30 +86,40 @@
         ] ++ common-modules ++ home-manager-config (import ./nixos/hosts/urithiru/home.nix);
       };
       # uConsole (rpi cm4)
-      ien = nixpkgs.lib.nixosSystem {
+      ienOld = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
         specialArgs = attrs;
         modules = [
-          ./nixos/hosts/ien/configuration.nix
-          nixos-hardware.nixosModules.raspberry-pi-4
-          { nixpkgs.overlays = [rpi4-allow-missing-overlay]; }
-          "${nixpkgs-unstable}/nixos/modules/installer/sd-card/sd-image.nix"
-          ./nixos/hosts/ien/sd-image.nix
+          #{ nixpkgs.overlays = [rpi4-allow-missing-overlay]; }
+          "${nixpkgs}/nixos/modules/profiles/base.nix"
+          "${nixpkgs}/nixos/modules/installer/sd-card/sd-image.nix"
+          # nixos-raspberrypi.nixosModules.raspberry-pi-4.base
+          # nixos-raspberrypi.nixosModules.raspberry-pi-4.bluetooth
+          ./nixos/hosts/ien2/configuration.nix
+          ./nixos/hosts/ien2/sd-image.nix
+        ] ++ common-modules ++ home-manager-config (import ./nixos/hosts/ien/home.nix);
+      };
+      ien = nixos-uconsole.lib.mkUConsoleSystem {
+        system= "aarch64-linux";
+        variant = "cm4";
+        modules = [
+          ./nixos/hosts/ien2/smallconfig.nix
         ] ++ common-modules ++ home-manager-config (import ./nixos/hosts/ien/home.nix);
       };
       # needs to be built with --impure
-      ienCross = nixpkgs.lib.nixosSystem {
-        system = "aarch64-linux";
+      ienCross = ienCrossPkgs.lib.nixosSystem {
+        system = "x86_64-linux";
         specialArgs = attrs;
         modules = [
           ./nixos/hosts/ien/configuration.nix
           nixos-hardware.nixosModules.raspberry-pi-4
           { nixpkgs.overlays = [rpi4-allow-missing-overlay]; }
-          "${nixpkgs-unstable}/nixos/modules/installer/sd-card/sd-image.nix"
+          "${nixpkgs}/nixos/modules/installer/sd-card/sd-image.nix"
           ./nixos/hosts/ien/sd-image.nix
         ] ++ common-modules;# ++ nixosConfigurations.ien.modules;
       };
     };
   ien-sd-image = nixosConfigurations.ien.config.system.build.sdImage;
+  ien-make = (nixos-uconsole.lib.mkUConsoleImage { variant  = "cm4"; modules = [ ./nixos/hosts/ien2/smallconfig.nix ] ++ common-modules;}).config.system.build.sdImage;
   };
 }

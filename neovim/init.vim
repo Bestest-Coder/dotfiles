@@ -8,6 +8,8 @@ runtime! **/binary.vim
 set termguicolors
 syntax on
 set signcolumn=yes
+set conceallevel=2
+set completeopt=menu,popup,noselect
 
 " add tab and eol symbols
 set list
@@ -20,6 +22,7 @@ set shiftwidth=4
 set mouse=a
 
 set relativenumber
+
 
 "----some basic commands---
 command! W :execute ':w !sudo tee % > /dev/null' | :edit!

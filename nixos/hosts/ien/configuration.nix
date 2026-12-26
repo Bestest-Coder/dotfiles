@@ -2,14 +2,11 @@
 let
   inherit (import ./lib.nix {inherit nixpkgs;}) callPackagesCrossAarch64;
 
-  cross_retroarch = callPackagesCrossAarch64 ({retroarch} :(retroarch.withCores (cores: with cores; [
-    fbneo
-  ]))) {};
 in
 {
   imports = [
     ../../../configuration.nix
-    ./hardware-configuration.nix
+    #./hardware-configuration.nix
     ./kernel.nix
   ];
 
@@ -28,16 +25,12 @@ in
     #kitty
     wezterm
     foot
-    firefox
-    libqalculate
-    qalculate-gtk
-    crispy-doom
+    #firefox
+    #libqalculate
+    #qalculate-gtk
+    #crispy-doom
     fuzzel
     wlr-randr
-    cross_retroarch
-    (retroarch.withCores (cores: with cores; [
-      fbneo
-    ]))
     bettercap
   ];
 

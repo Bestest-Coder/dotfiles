@@ -24,11 +24,14 @@ in {
     ./riftcv1.nix
   ];
 
+
   daily-driver.hyprland = true;
   daily-driver.steam = true;
   daily-driver.obs = true;
   daily-driver.virt = true;
 
+  system.stateVersion = "23.11";
+    
   networking.hostName = "hoid";
 
   environment.systemPackages = with pkgs; [
@@ -49,7 +52,7 @@ in {
     #(callPackage ../../packages/es-de_appimage {})
 
     # misc tools
-    nvtopPackages.amd
+    nvtop
     mesa-demos
     vulkan-tools
     usbutils
@@ -92,6 +95,7 @@ in {
     archipelago
     #poptracker
     unstable.prismlauncher
+    openjdk17
     pcsx2
     #stable.rpcs3
     openttd
@@ -123,8 +127,12 @@ in {
     zoom-us
     #guvcview
     wezterm
-    pkgsRocm.blender
+    #(pkgsRocm.blender.overrideAttrs (oldAttrs: {buildInputs = oldAttrs.buildInputs ++ [pkgs.icu.dev]; }))
+    (pkgsRocm.blender.withPackages(ps: [ ps.numpy ps.cattrs] ))
     #gparted
+    obsidian-headless
+
+    virt-viewer
   ];
 
   services.udev = {
@@ -305,7 +313,14 @@ in {
 
 
   virtualisation.waydroid.enable = true;
+  virtualisation.waydroid.package = pkgs.waydroid-nftables;
 
   programs.steam.extraPackages = with pkgs; [ hidapi ];
+
+  nix.settings.substituters = [ "https://nixos-clockworkpi-uconsole.cachix.org" ];
+  nix.settings.trusted-public-keys = [
+    "nixos-clockworkpi-uconsole.cachix.org-1:6NRN3n9/r3w5ZS8/gZudW6PkPDoC3liCt/dBseICua0="
+  ];
+
 }
 

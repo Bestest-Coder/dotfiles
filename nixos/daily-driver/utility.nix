@@ -12,8 +12,9 @@ in
   # things that are required or effectively required for (my) general use
   # i.e. terminal, web browser, file browser, cli utils, configuration
   environment.systemPackages = with pkgs; [
+    librewolf
     mpv
-    discord
+    stable.discord
     curl
     ack
     playerctl
@@ -25,7 +26,7 @@ in
     wev
     p7zip
     dig
-    wine64
+    wineWow64Packages.stable
     winetricks
     xfce4-icon-theme
     fzf

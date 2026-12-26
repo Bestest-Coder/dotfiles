@@ -5,13 +5,15 @@
   kernelPackagesCfg = {
     linuxPackagesFor,
     nixos-hardware,
+    linux_rpi4,
     fetchFromGitHub,
-    callPackage,
+    callPackage
   }: let
     modDirVersion = "6.6.51"; # might be able to choose different, but will figure out later
     tag = "stable_20241008";
   in
-    linuxPackagesFor ((callPackage "${nixos-hardware}/raspberry-pi/common/kernel.nix" {rpiVersion = 4;}).override {
+    #linuxPackagesFor (linux_rpi4.override {
+    linuxPackagesFor ((callPackage "${nixos-hardware}/raspberry-pi/common/kernel.nix" { rpiVersion = 4;}).override {
       argsOverride = {
         version = "${modDirVersion}-${tag}-uc-cm4-bestest";
         inherit modDirVersion;
@@ -23,6 +25,7 @@
           hash = "sha256-phCxkuO+jUGZkfzSrBq6yErQeO2Td+inIGHxctXbD5U=";
         };
         ignoreConfigErrors = true;
+        #hardeningDisable = [ "format" ];
       };
     });
     patches = [
@@ -34,12 +37,14 @@
       ./patches/005-bcm2835-audio-staging.patch
       ./patches/007-drm-panel-cwu50-expose-dsi-error-status-to-userspace.patch
       ./patches/008-driver-staging-add-uconsole-simple-amplifier-switch.patch
+      ./patches/011-attributes-fix.patch
+      ./patches/020-libbpf-const-fix.patch
     ];
 in {
   boot.kernelPackages = callPackagesCrossAarch64 kernelPackagesCfg {nixos-hardware = nixos-hardware;};
 
   # above does not provide for some reason?
-  system.boot.loader.kernelFile = "linux-rpi-aarch64-unknown-linux-gnu-6.6.51-stable_20241008-uc-cm4-bestest";
+  #system.boot.loader.kernelFile = "linux-rpi-aarch64-unknown-linux-gnu-6.6.51-stable_20241008-uc-cm4-bestest";
 
   boot.initrd.kernelModules = [
     "ocp8178_bl"
@@ -60,24 +65,27 @@ in {
       {
         name = "uconsole-config";
         patch = null;
-        extraStructuredConfig = {
-          BACKLIGHT_CLASS_DEVICE = pkgs.lib.kernel.yes;
-          DRM_PANEL_CLOCKWORK_CWU50 = pkgs.lib.kernel.module;
-          SIMPLE_AMPLIFIER_SWITCH = pkgs.lib.kernel.module;
-          BACKLIGHT_OCP8178 = pkgs.lib.kernel.module;
+        #extraStructuredConfig = {
+        structuredExtraConfig = with pkgs.lib.kernel; {
+          BACKLIGHT_CLASS_DEVICE = yes;
+          DRM_PANEL_CLOCKWORK_CWU50 = module;
+          SIMPLE_AMPLIFIER_SWITCH = module;
+          BACKLIGHT_OCP8178 = module;
 
-          REGMAP_I2C = pkgs.lib.kernel.yes;
-          INPUT_AXP20X_PEK = pkgs.lib.kernel.yes;
-          CHARGER_AXP20X = pkgs.lib.kernel.module;
-          BATTERY_AXP20X = pkgs.lib.kernel.module;
-          AXP20X_POWER = pkgs.lib.kernel.module;
-          MFD_AXP20X = pkgs.lib.kernel.yes;
-          MFD_AXP20X_I2C = pkgs.lib.kernel.yes;
-          REGULATOR_AXP20X = pkgs.lib.kernel.yes;
-          AXP20X_ADC = pkgs.lib.kernel.module;
-          TI_ADC081C = pkgs.lib.kernel.module;
-          CRYPTO_LIB_ARC4 = pkgs.lib.kernel.yes; # FIXME
-          CRC_CCITT = pkgs.lib.kernel.yes;
+          REGMAP_I2C = yes;
+          INPUT_AXP20X_PEK = yes;
+          CHARGER_AXP20X = module;
+          BATTERY_AXP20X = module;
+          AXP20X_POWER = module;
+          MFD_AXP20X = yes;
+          MFD_AXP20X_I2C = yes;
+          REGULATOR_AXP20X = yes;
+          AXP20X_ADC = module;
+          TI_ADC081C = module;
+          CRYPTO_LIB_ARC4 = yes; # FIXME
+          CRC_CCITT = yes;
+
+
         };
       }
     ];

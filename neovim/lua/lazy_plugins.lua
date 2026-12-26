@@ -55,29 +55,29 @@ let g:airline_powerline_fonts = 1
         end
     },
 
-    {'neoclide/coc.nvim',
-        enabled = false,
-        branch = 'release',
-        config = function()
-            vim.cmd([[
-if has('nvim')
-    inoremap <silent><expr> <c-space> coc#refresh()
-else
-    inoremap <silent><expr> <c-@> coc#refresh()
-endif
-
-inoremap <silent><expr> <TAB>
-        \ coc#pum#visible() ? coc#pum#next(1) : "\<Tab>"
-inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
-
-nnoremap <silent> K :call ShowDocumentation()<CR>
-autocmd CursorHold * silent call CocActionAsync('highlight')
-
-inoremap <silent><expr> <cr> coc#pum#visible() ? coc#_select_confirm() : "\<C-g>u\<CR>"
-nnoremap <leader>cd <cmd>CocDiagnostics<CR>
-            ]])
-        end
-    },
+--     {'neoclide/coc.nvim',
+--         enabled = false,
+--         branch = 'release',
+--         config = function()
+--             vim.cmd([[
+-- if has('nvim')
+--     inoremap <silent><expr> <c-space> coc#refresh()
+-- else
+--     inoremap <silent><expr> <c-@> coc#refresh()
+-- endif
+--
+-- inoremap <silent><expr> <TAB>
+--         \ coc#pum#visible() ? coc#pum#next(1) : "\<Tab>"
+-- inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
+--
+-- nnoremap <silent> K :call ShowDocumentation()<CR>
+-- autocmd CursorHold * silent call CocActionAsync('highlight')
+--
+-- inoremap <silent><expr> <cr> coc#pum#visible() ? coc#_select_confirm() : "\<C-g>u\<CR>"
+-- nnoremap <leader>cd <cmd>CocDiagnostics<CR>
+--             ]])
+--         end
+--     },
 
     {'neovim/nvim-lspconfig',
         -- add ft and autocmd for new lsps
@@ -294,5 +294,26 @@ highlight indentHighlight6 guifg=#c768dd
         config = function()
             require('csvview').setup()
         end
+    },
+    {
+        "obsidian-nvim/obsidian.nvim",
+        version = "*",
+        ---@module 'obsidian
+        ---@type obsidian.config
+        opts = {
+            legacy_commands = false,
+            sync = {
+                enabled = true,
+            },
+            picker = {
+                name = "telescope.nvim",
+            },
+            workspaces = {
+                {
+                    name = "mind's maze",
+                    path = "~/mind's maze",
+                },
+            },
+        },
     }
 })

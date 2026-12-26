@@ -1,0 +1,14 @@
+--- a/arch/arm64/kernel/vdso/vdso.lds.S
++++ b/arch/arm64/kernel/vdso/vdso.lds.S
+@@ -75,6 +75,7 @@ SECTIONS
+
+    DWARF_DEBUG
+    ELF_DETAILS
++   .ARM.attributes 0 : { *(.ARM.attributes) }
+--- a/arch/arm64/kernel/vmlinux.lds.S
++++ b/arch/arm64/kernel/vmlinux.lds.S
+@@ -325,7 +325,4 @@ SECTIONS
+    STABS_DEBUG
+    DWARF_DEBUG
+    ELF_DETAILS
++   .ARM.attributes 0 : { *(.ARM.attributes) }

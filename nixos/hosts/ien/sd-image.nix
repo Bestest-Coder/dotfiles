@@ -7,11 +7,9 @@
     ./hardware-configuration.nix
   ];
 
-  boot.loader.generic-extlinux-compatible.enable = true;
-  # hardware.raspberry-pi.firmware = {
-  #   enable = true;
-  #   uboot.enable = true;
-  # };
+  #boot.loader.generic-extlinux-compatible.enable = true;
+  boot.loader.raspberry-pi.bootloader = "kernel";
+
   boot.supportedFilesystems.zfs = lib.mkForce false;
 
   #boot.consoleLogLevel = lib.mkDefault 7;
@@ -97,6 +95,9 @@
   image.baseName = "nixos-sd-uconsole-custom";
   sdImage = {
     compressImage = false;
+
+    firmwareSize = 1024;
+
     populateFirmwareCommands = let
       # configTxt = pkgs.writeText "config.txt" ''
       #   [pi3]
@@ -196,12 +197,16 @@
       cp ${pkgs.ubootRaspberryPi4_64bit}/u-boot.bin firmware/u-boot-rpi4.bin
       cp ${pkgs.raspberrypi-armstubs}/armstub8-gic.bin firmware/armstub8-gic.bin
       cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2711-rpi-cm4.dtb firmware/
+
+      ${config.boot.loader.raspbery-pi.firmwarePopulateCmd} \
+      -c ${config.system.build.toplevel} \
+      -f ./firmware
     '';
     populateRootCommands = ''
       mkdir -p ./files/boot
       mkdir -p ./files/boot/firmware
       mkdir -p ./files/etc/nixos
-      ${config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${config.system.build.toplevel} -d ./files/boot
+      #${config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${config.system.build.toplevel} -d ./files/boot
     '';
   };
 }

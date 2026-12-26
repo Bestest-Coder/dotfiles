@@ -17,6 +17,9 @@
   xdg.configFile."niri".recursive = true;
   xdg.configFile."niri".source = ../../niri;
 
+  xdg.configFile."umbriel".recursive = true;
+  xdg.configFile."umbriel".source = ../../umbriel;
+
   xdg.desktopEntries = {
     firefox-private = {
       name = "Firefox Private";

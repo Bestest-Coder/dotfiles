@@ -99,14 +99,15 @@ hl.monitor({
 hl.monitor({
         output = "desc:Dell Inc. DELL U2312HM T9MJ318A191L",
         mode = "preferred",
-        position = "auto-left",
-        scale = 1
+        position = "auto-right",
+        scale = 1,
+        transform = 1
 })
 
 hl.monitor({
         output = "desc:Dell Inc. DELL U2312HM T9MJ318ABCTL",
         mode = "preferred",
-        position = "auto",
+        position = "auto-up",
         scale = 1,
-        transform = 1
+        --transform = 1
 })
